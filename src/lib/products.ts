@@ -69,3 +69,6 @@ export const categoryMeta: Record<Category, { label: string; word: string; tone:
   shoes: { label: "Shoes", word: "WALK", tone: "#c3c6b8", ink: "#151a14", blurb: "Leather made by hand in Peshawar and Sialkot, built to be worn every day.", hero: "/media/shoes/s2-cut.webp" },
   perfumes: { label: "Perfumes", word: "SCENT", tone: "#d8b8a6", ink: "#20120c", blurb: "Four fragrances made in small batches, from bright noon to late dusk.", hero: "/media/perfumes/p2-cut.webp" },
 };
+
+/** Background-free cut-out of the main photo (made with rembg), used by the 3D product cards. */
+export const cutOf = (p: Product) => `/media/cut/${p.images[0].split("/").pop()}`;

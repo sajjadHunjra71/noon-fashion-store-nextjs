@@ -171,10 +171,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .pcard { position: relative; display: block; }
 .pcard__shot { position: relative; aspect-ratio: 4 / 5; background: var(--shot); border-radius: 4px; overflow: hidden; }
 .pcard__shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity 0.45s var(--ease), transform 0.8s var(--ease); }
-.pcard__shot img.alt { opacity: 0; object-fit: contain; transform: scale(1.04); }
-.pcard:hover .pcard__shot img.alt { opacity: 1; transform: none; }
-.pcard:hover .pcard__shot img.main.has-alt { opacity: 0; }
-.pcard:hover .pcard__shot img.main:not(.has-alt) { transform: scale(1.05); }
 .pcard__tag { position: absolute; z-index: 2; left: 12px; top: 12px; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; background: var(--paper); padding: 6px 9px; border-radius: 99px; }
 .pcard__add { position: absolute; z-index: 2; right: 12px; bottom: 12px; background: var(--paper); border-color: transparent; opacity: 0; transform: translateY(6px); transition: opacity 0.3s, transform 0.3s var(--ease), background 0.25s, color 0.25s; }
 .pcard:hover .pcard__add, .pcard__add:focus-visible { opacity: 1; transform: none; }
@@ -726,3 +722,14 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; a
   .lb__num { right: 16px; }
 }
 @media (max-width: 420px) { .btn__price { display: none; } }
+
+/* 3D product cards: perspective stage, scroll-driven turn (GSAP), pointer lean (CSS vars) */
+.pcard__shot { perspective: 900px; perspective-origin: 50% 40%; }
+.pcard__shot img { transition: none; }
+.pcard__tilt { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(calc(var(--ty, 0) * -7deg)) rotateY(calc(var(--tx, 0) * 9deg)); transition: transform 0.7s var(--ease); }
+.pcard__obj { position: absolute; inset: 13% 12% 15%; transform-style: preserve-3d; will-change: transform; }
+.pcard__obj img { object-fit: contain; filter: drop-shadow(0 18px 22px rgba(60, 40, 20, 0.16)); }
+.pcard__sheen { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 38%, rgba(255, 248, 236, 0.55) 50%, transparent 62%); background-size: 260% 100%; background-position: 130% 0; mix-blend-mode: soft-light; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-position: center; mask-position: center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.pcard__shadow { position: absolute; left: 22%; right: 22%; bottom: 10%; height: 5%; border-radius: 50%; background: radial-gradient(closest-side, rgba(60, 40, 20, 0.28), transparent); pointer-events: none; }
+.pcard:hover .pcard__tilt { transition-duration: 0.25s; }
+@media (prefers-reduced-motion: reduce) { .pcard__tilt { transform: none; transition: none; } }

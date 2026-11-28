@@ -4,6 +4,7 @@ import { gsap } from "gsap";
 import { Flip } from "gsap/Flip";
 import { products, categoryMeta, type Category } from "@/lib/products";
 import ProductCard from "./ProductCard";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(Flip);
 type F = "all" | Category;
@@ -27,7 +28,7 @@ export default function ShopGrid({ initial }: { initial: F }) {
   useLayoutEffect(() => {
     if (!state.current || matchMedia("(prefers-reduced-motion: reduce)").matches) { state.current = null; return; }
     Flip.from(state.current, {
-      duration: 0.6, ease: "power3.inOut", absolute: true, scale: false, nested: true,
+      duration: 0.6, ease: "power3.inOut", absolute: true, scale: false, nested: true, onComplete: () => ScrollTrigger.refresh(),
       onEnter: (els) => gsap.fromTo(els, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", stagger: 0.03 }),
       onLeave: (els) => gsap.to(els, { opacity: 0, duration: 0.25 }),
     });
