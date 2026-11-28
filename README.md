@@ -2,7 +2,7 @@
 
 <h1 align="center">Noon</h1>
 <p align="center"><b>A premium online store for clothes, shoes and perfume, with editorial motion built on real e-commerce UX research.</b></p>
-<p align="center"><a href="LIVE_URL"><b>Live demo</b></a></p>
+<p align="center"><a href="https://noon-fashion-store-nextjs.vercel.app"><b>Live demo</b></a></p>
 
 <p align="center"><img src="docs/runway.gif" alt="The runway rail: drag and the line of looks walks forward while the product rail scrolls in sync" width="900"></p>
 
