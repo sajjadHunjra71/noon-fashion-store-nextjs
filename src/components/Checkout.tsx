@@ -3,7 +3,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart";
 import { formatPKR } from "@/lib/products";
-import { useTotals, FREE_SHIP } from "./CartDrawer";
+import { useTotals, FREE_SHIP } from "@/lib/totals";
+import Image from "next/image";
 
 // Real providers shown as placeholders. No payment link is connected yet: placing an order is mocked.
 const METHODS = [
@@ -27,7 +28,6 @@ export default function Checkout() {
   const [pay, setPay] = useState("card");
   const [errs, setErrs] = useState<Partial<Record<keyof Form, string>>>({});
   const [state, setState] = useState<"form" | "paying" | "done">("form");
-  const [order, setOrder] = useState("");
   useEffect(() => setMounted(true), []);
 
   const shipping = ship === "express" ? 650 : subtotal >= FREE_SHIP ? 0 : 350;
@@ -45,16 +45,16 @@ export default function Checkout() {
     setErrs(er);
     if (Object.keys(er).length) { document.querySelector<HTMLInputElement>(`[name=${Object.keys(er)[0]}]`)?.focus(); return; }
     setState("paying");
-    setTimeout(() => { setOrder("NN-" + Math.floor(100000 + Math.random() * 899999)); clear(); setState("done"); scrollTo(0, 0); }, 1400);
+    setTimeout(() => { clear(); setState("done"); scrollTo(0, 0); }, 900);
   };
 
   if (!mounted) return <div className="wrap" style={{ minHeight: "70vh" }} />;
   if (state === "done") return (
     <div className="wrap done">
       <div className="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></div>
-      <h1 className="display">Thank you, <em>{f.name.split(" ")[0]}.</em></h1>
-      <p style={{ color: "var(--mute)", lineHeight: 1.6 }}>Order {order} is confirmed. This is a demo store, so no payment was taken and nothing will be shipped.</p>
-      <Link href="/" className="btn" style={{ marginTop: 32 }}>Back to the store</Link>
+      <h1 className="display">Demo <em>complete.</em></h1>
+      <p className="done__copy">Thank you for trying the checkout, {f.name.split(" ")[0]}. This is a portfolio demo: no order was placed, no payment was taken and nothing will be shipped. Your bag has been cleared.</p>
+      <Link href="/" className="btn done__cta">Back to the store</Link>
     </div>
   );
   if (rows.length === 0) return (
@@ -116,8 +116,8 @@ export default function Checkout() {
         <span className="eyebrow">Order summary</span>
         <div style={{ margin: "8px 0 16px" }}>
           {rows.map((r) => (
-            <div className="line" key={r.slug + r.size} style={{ gridTemplateColumns: "64px 1fr auto" }}>
-              <div className="line__img"><img src={r.p.images[0]} alt="" /></div>
+            <div className="line line--sum" key={r.slug + r.size}>
+              <div className="line__img"><Image src={r.p.images[0]} alt="" fill sizes="64px" /></div>
               <div><h4>{r.p.name}</h4><small>{r.size ?? r.p.colour} · Qty {r.qty}</small></div>
               <span className="price" style={{ fontSize: 14 }}>{formatPKR(r.p.price * r.qty)}</span>
             </div>
@@ -128,7 +128,7 @@ export default function Checkout() {
         {fee > 0 && <div className="sumrow"><span>Cash on delivery fee</span><span className="price">{formatPKR(fee)}</span></div>}
         <div className="sumrow total"><span>Total</span><span className="price">{formatPKR(total)}</span></div>
         <button className="btn wide" type="submit" disabled={state === "paying"} style={{ marginTop: 20 }}>
-          {state === "paying" ? "Processing…" : pay === "cod" ? "Place order" : `Pay ${formatPKR(total)}`}
+          {state === "paying" ? "Running demo…" : `Finish demo checkout · ${formatPKR(total)}`}
         </button>
         <p style={{ fontSize: 12, color: "var(--mute)", marginTop: 12, textAlign: "center" }}>Free returns within 14 days.</p>
       </aside>

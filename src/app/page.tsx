@@ -5,6 +5,7 @@ import PerfumeFilm from "@/components/PerfumeFilm";
 import ProductCard from "@/components/ProductCard";
 import { NoonMark } from "@/components/Logo";
 import Story from "@/components/Story";
+import Lookbook from "@/components/Lookbook";
 import { bySlug } from "@/lib/products";
 
 const newIn = ["linen-kurta-shirt", "studio-runner", "noon-03-motia", "structured-blazer"].map((s) => bySlug(s)!);
@@ -25,11 +26,12 @@ export default function Home() {
             <h2 className="display" data-split>New <em>this week</em></h2>
             <Link href="/shop" className="link">Shop all</Link>
           </div>
-          <div className="grid" data-drift>{newIn.map((p) => <div className="rv" key={p.slug}><ProductCard p={p} /></div>)}</div>
+          <div className="grid grid--feature" data-drift>{newIn.map((p) => <div className="rv" key={p.slug}><ProductCard p={p} /></div>)}</div>
         </div>
       </section>
       <CategoryFlood />
       <PerfumeFilm />
+      <Lookbook />
       <Story />
     </>
   );

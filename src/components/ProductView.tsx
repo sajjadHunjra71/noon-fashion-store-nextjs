@@ -1,93 +1,65 @@
 "use client";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { formatPKR, type Product } from "@/lib/products";
-import { useCart } from "@/lib/cart";
-import { flyToBag } from "@/lib/fly";
+import { useBuy } from "@/hooks/useBuy";
+import Gallery from "./Gallery";
+import SizePicker from "./SizePicker";
+import Qty from "./Qty";
 
-const ShoeViewer = dynamic(() => import("./ShoeViewer"), { ssr: false, loading: () => <div className="viewer" /> });
+const ShoeViewer = dynamic(() => import("./ShoeViewer"), { ssr: false, loading: () => <div className="viewer viewer--loading" /> });
+
+const CARE = {
+  perfumes: { title: "How to wear", body: "Spray on pulse points from 15 cm. Store away from direct sunlight." },
+  other: { title: "Care", body: "Cool hand wash or dry clean. Dry flat in the shade. Steam, do not iron hot." },
+};
 
 export default function ProductView({ p }: { p: Product }) {
-  const imgs = [...new Set(p.images)];
-  const [cur, setCur] = useState(0);
-  const [size, setSize] = useState<string | undefined>(p.sizes?.length === 1 ? p.sizes[0] : undefined);
-  const [warn, setWarn] = useState(false);
-  const [colour, setColour] = useState(p.colour);
-  const [added, setAdded] = useState(false);
-  const add = useCart((s) => s.add);
-  const setOpen = useCart((s) => s.setOpen);
+  const b = useBuy(p);
   const track = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
-
-  const go = (i: number) => {
-    setCur(i);
-    const t = track.current; if (!t) return;
-    if (getComputedStyle(t).display === "flex") t.scrollTo({ left: i * t.clientWidth, behavior: "smooth" });
-    else (t.children[i] as HTMLElement)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  };
-  const onAdd = () => {
-    if (p.sizes && !size) { setWarn(true); return; }
-    add(p.slug, p.model ? `${size} · ${colour}` : size);
-    flyToBag(p.model ? btn.current : track.current?.children[cur], p.images[0]);
-    setAdded(true); setTimeout(() => setAdded(false), 1800);
-  };
   const isPerfume = p.category === "perfumes";
+  const care = isPerfume ? CARE.perfumes : CARE.other;
+  const onAdd = () => b.buy(p.model ? btn.current : track.current?.querySelector(".gallery__slide.on") ?? track.current);
   return (
     <div className="wrap">
-      <nav className="crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link>/<Link href={`/shop/${p.category}`} style={{ textTransform: "capitalize" }}>{p.category}</Link>/<span style={{ color: "var(--ink)" }}>{p.name}</span></nav>
-      <div className={`pdp ${p.model ? "pdp--3d" : ""}`}>
-        {p.model ? (
-          <ShoeViewer onVariant={setColour} />
-        ) : (
-          <>
-            <div className="thumbs" aria-label="Images">
-              {imgs.map((src, i) => (
-                <button key={src} aria-current={cur === i} aria-label={`Image ${i + 1}`} onMouseEnter={() => go(i)} onFocus={() => go(i)} onClick={() => go(i)}><img src={src} alt="" /></button>
-              ))}
-            </div>
-            <div className="gallery">
-              <div className="gallery__track" ref={track} onScroll={(e) => { const t = e.currentTarget; if (getComputedStyle(t).display === "flex") setCur(Math.round(t.scrollLeft / t.clientWidth)); }}>
-                {imgs.map((src, i) => (
-                  <div className="gallery__slide" key={src} style={{ display: "block" }}>
-                    <img src={src} alt={i === 0 ? `${p.name} in ${p.colour}` : p.category === "clothes" ? `${p.name} worn in the lookbook` : `${p.name}, close-up`} loading={i === 0 ? "eager" : "lazy"} />
-                  </div>
-                ))}
-              </div>
-              {imgs.length > 1 && <div className="gallery__dots" aria-hidden="true">{imgs.map((_, i) => <i key={i} className={cur === i ? "on" : ""} />)}</div>}
-            </div>
-          </>
-        )}
+      <nav className="crumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link><span aria-hidden="true">/</span>
+        <Link href={`/shop/${p.category}`} className="cap">{p.category}</Link><span aria-hidden="true">/</span>
+        <span aria-current="page">{p.name}</span>
+      </nav>
+      <div className={`pdp ${p.model ? "pdp--3d" : ""} ${p.images.length < 2 || new Set(p.images).size < 2 ? "pdp--single" : ""}`}>
+        {p.model ? <ShoeViewer onVariant={b.setColour} poster={p.images[0]} /> : <Gallery p={p} trackRef={track} />}
         <div className="buy">
           <span className="eyebrow">{p.tag ?? p.category}</span>
           <h1 className="display">{p.name}</h1>
           <div className="buy__price price">{formatPKR(p.price)}</div>
           <p className="buy__desc">{p.description}</p>
-          <div className="row-label"><b style={{ fontWeight: 500 }}>{isPerfume ? "Type" : "Colour"}</b><span>{p.model ? colour : p.colour}</span></div>
-          {p.sizes && (
-            <>
-              <div className="row-label"><b style={{ fontWeight: 500 }}>{isPerfume ? "Bottle" : "Size"}</b>{!isPerfume && <span>Fits true to size</span>}</div>
-              <div className="sizes" role="radiogroup" aria-label="Size">
-                {p.sizes.map((s) => (
-                  <button key={s} className="size" role="radio" aria-checked={size === s} onClick={() => { setSize(s); setWarn(false); }}>{s}</button>
-                ))}
-              </div>
-              <div className="size-msg" aria-live="polite">{warn ? "Please choose a size first." : ""}</div>
-            </>
-          )}
-          <button ref={btn} className="btn wide" onClick={onAdd} style={{ marginTop: 8 }}>{added ? "Added to bag" : "Add to bag"}</button>
-          {added && <button className="link" style={{ display: "block", margin: "16px auto 0" }} onClick={() => setOpen(true)}>View bag</button>}
+          <div className="row-label"><b>{isPerfume ? "Type" : "Colour"}</b><span>{p.model ? b.colour : p.colour}</span></div>
+          <SizePicker p={p} size={b.size} onPick={b.setSize} warn={b.warn} />
+          <div className="buy__row">
+            <Qty value={b.qty} onChange={b.setQty} label="Quantity" />
+            <button ref={btn} className={`btn wide ${b.added ? "is-added" : ""}`} onClick={onAdd}>
+              <span className="btn__label">{b.added ? "Added to bag" : <>Add to bag<span className="btn__price"> · {formatPKR(p.price * b.qty)}</span></>}</span>
+            </button>
+          </div>
           {p.notes && (
-            <div className="notes3" style={{ marginTop: 32 }}>
+            <div className="notes3">
               <div><span>Top</span>{p.notes.top}</div>
               <div><span>Heart</span>{p.notes.heart}</div>
               <div><span>Base</span>{p.notes.base}</div>
             </div>
           )}
+          <ul className="assure">
+            <li>Delivery in 2 to 4 working days</li>
+            <li>Free returns within 14 days</li>
+            <li>Cash on delivery available</li>
+          </ul>
           <div className="acc">
             <details><summary>Delivery and returns</summary><p>Delivery across Pakistan in 2 to 4 working days, free over Rs 15,000. Returns are free within 14 days.</p></details>
-            <details><summary>{isPerfume ? "How to wear" : "Care"}</summary><p>{isPerfume ? "Spray on pulse points from 15 cm. Store away from direct sunlight." : "Cool hand wash or dry clean. Dry flat in the shade. Steam, do not iron hot."}</p></details>
-            <details><summary>Payment</summary><p>Card, Apple Pay, Google Pay, PayPal, JazzCash, Easypaisa or cash on delivery.</p></details>
+            <details><summary>{care.title}</summary><p>{care.body}</p></details>
+            <details><summary>Payment</summary><p>Card, Apple Pay, Google Pay, PayPal, JazzCash, Easypaisa or cash on delivery. This is a demo store: no payment is taken.</p></details>
           </div>
         </div>
       </div>

@@ -7,7 +7,7 @@ type CartState = {
   lines: CartLine[];
   open: boolean;
   bump: number;
-  add: (slug: string, size?: string) => void;
+  add: (slug: string, size?: string, qty?: number) => void;
   setQty: (slug: string, size: string | undefined, qty: number) => void;
   clear: () => void;
   setOpen: (v: boolean) => void;
@@ -19,12 +19,12 @@ export const useCart = create<CartState>()(
       lines: [],
       open: false,
       bump: 0,
-      add: (slug, size) =>
+      add: (slug, size, qty = 1) =>
         set((s) => {
           const i = s.lines.findIndex((l) => l.slug === slug && l.size === size);
           const lines = [...s.lines];
-          if (i >= 0) lines[i] = { ...lines[i], qty: lines[i].qty + 1 };
-          else lines.push({ slug, size, qty: 1 });
+          if (i >= 0) lines[i] = { ...lines[i], qty: lines[i].qty + qty };
+          else lines.push({ slug, size, qty });
           return { lines, bump: s.bump + 1 };
         }),
       setQty: (slug, size, qty) =>

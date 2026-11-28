@@ -8,6 +8,9 @@ import Footer from "@/components/Footer";
 import CartDrawer from "@/components/CartDrawer";
 import SmoothScroll from "@/components/SmoothScroll";
 import Reveal from "@/components/Reveal";
+import QuickView from "@/components/QuickView";
+import SearchOverlay from "@/components/SearchOverlay";
+import Toast from "@/components/Toast";
 
 export const metadata: Metadata = {
   title: { default: "Noon | Clothes, shoes and perfume", template: "%s | Noon" },
@@ -26,6 +29,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main>{children}</main>
         <Footer />
         <CartDrawer />
+        <QuickView />
+        <SearchOverlay />
+        <Toast />
       </body>
     </html>
   );

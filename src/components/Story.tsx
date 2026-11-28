@@ -3,11 +3,12 @@ import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { NoonMark } from "./Logo";
+import { byCategory, products } from "@/lib/products";
 
 gsap.registerPlugin(ScrollTrigger);
 const stats = [
-  { n: 27, label: "pieces this season" },
-  { n: 3, label: "workshops in Pakistan" },
+  { n: products.length, label: "pieces this season" },
+  { n: byCategory("perfumes").length, label: "fragrances, small batch" },
   { n: 14, label: "days to return" },
 ];
 

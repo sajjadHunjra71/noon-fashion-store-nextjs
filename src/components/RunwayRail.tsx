@@ -131,6 +131,11 @@ export default function RunwayRail() {
     rail.addEventListener("pointerdown", rpd); addEventListener("pointermove", rpm); addEventListener("pointerup", rpu); addEventListener("pointercancel", rpu);
     // Scrolling out of the hero pushes the line further back while the front look lifts away faster.
     const outTrig = calm ? null : ScrollTrigger.create({ trigger: stage.closest(".runway"), start: "top top", end: "bottom top", onUpdate: (self) => { out = self.progress; dirty = true; } });
+    // Hand-off: the headline lifts away and the hero frame narrows slightly as the marquee takes over.
+    const runway = stage.closest<HTMLElement>(".runway")!;
+    const handoff = calm ? null : gsap.timeline({ scrollTrigger: { trigger: runway, start: "top top", end: "bottom top", scrub: true } })
+      .to(runway.querySelector(".stage__intro"), { yPercent: -35, opacity: 0, ease: "none" }, 0)
+      .fromTo(stage, { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: innerWidth > 860 ? "inset(0% 2.5% 6% 2.5%)" : "inset(0% 0% 0% 0%)", ease: "none" }, 0);
     // One small nudge on first load so people discover the line can be dragged.
     let nudge = 0, nudge2 = 0;
     if (!calm) {
@@ -145,7 +150,7 @@ export default function RunwayRail() {
     addEventListener("resize", size);
     size(); raf = requestAnimationFrame(frame);
     return () => {
-      cancelAnimationFrame(raf); removeEventListener("resize", size); outTrig?.kill(); clearTimeout(nudge); clearTimeout(nudge2);
+      cancelAnimationFrame(raf); removeEventListener("resize", size); outTrig?.kill(); handoff?.scrollTrigger?.kill(); handoff?.kill(); clearTimeout(nudge); clearTimeout(nudge2);
       rail.removeEventListener("pointerdown", rpd); rail.removeEventListener("click", rclick, true); removeEventListener("pointermove", rpm); removeEventListener("pointerup", rpu); removeEventListener("pointercancel", rpu);
       stage.removeEventListener("pointerenter", enter); stage.removeEventListener("pointerleave", leave);
       stage.removeEventListener("pointermove", move); stage.removeEventListener("pointerdown", pdown);

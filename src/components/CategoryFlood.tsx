@@ -1,11 +1,14 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { byCategory, categoryMeta, formatPKR, type Category } from "@/lib/products";
 
 gsap.registerPlugin(ScrollTrigger);
+const ShoeViewer = dynamic(() => import("./ShoeViewer"), { ssr: false, loading: () => <div className="viewer viewer--compact viewer--loading" /> });
 const cats: Category[] = ["clothes", "shoes", "perfumes"];
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -18,6 +21,14 @@ export default function CategoryFlood() {
   const hero = useRef<HTMLDivElement>(null);
   const origin = useRef({ x: 50, y: 10 });
   const meta = categoryMeta[cat];
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: "200px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   // Scroll: the giant word slides one way while the product drifts the other. Heading rises from a mask once.
   useEffect(() => {
@@ -49,10 +60,10 @@ export default function CategoryFlood() {
     origin.current = { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 };
     setPrev(cat); setCat(c);
   };
-  const minis = byCategory(cat).slice(0, 3);
+  const minis = byCategory(cat).filter((p) => !p.model).slice(0, 3);
   const leaving = prev !== cat ? categoryMeta[prev].word : null;
   return (
-    <section ref={root} className="flood" style={{ color: meta.ink }} aria-label="Shop by category">
+    <section ref={root} className={`flood flood--${cat}`} style={{ color: meta.ink }} aria-label="Shop by category">
       <div className="flood__bg" style={{ background: categoryMeta[prev].tone }} />
       <div className="flood__wash" ref={wash} style={{ background: meta.tone }} />
       <div className="flood__tabs" role="tablist" aria-label="Category">
@@ -64,22 +75,53 @@ export default function CategoryFlood() {
         {leaving && <div className="flood__word out" key={"out" + leaving}>{leaving.split("").map((l, i) => <span key={i}>{l}</span>)}</div>}
         <div className="flood__word" ref={word} key={cat}>{meta.word.split("").map((l, i) => <span key={i}>{l}</span>)}</div>
       </div>
-      <div className="wrap flood__body" role="tabpanel">
+      <div className={`wrap flood__body flood__body--${cat}`} role="tabpanel" aria-label={meta.label}>
         <div className="flood__copy">
-          <span className="eyebrow" style={{ color: "inherit", opacity: 0.7 }}>{byCategory(cat).length} pieces</span>
-          <h2 className="display" style={{ fontSize: "clamp(44px,5vw,80px)", marginTop: 10 }}>{meta.label}</h2>
+          <span className="eyebrow">{byCategory(cat).length} pieces</span>
+          <h2 className="display">{meta.label}</h2>
           <p>{meta.blurb}</p>
           <Link href={`/shop/${cat}`} className="btn">Shop {meta.label.toLowerCase()}</Link>
         </div>
-        <div className="flood__drift"><div className="flood__hero" ref={hero}><img src={meta.hero} alt="" /></div></div>
-        <div className="flood__mini">
-          {minis.map((p) => (
-            <Link href={`/product/${p.slug}`} className="mini" key={p.slug}>
-              <img src={p.images[0]} alt="" loading="lazy" />
-              <div><b>{p.name}</b><span className="price">{formatPKR(p.price)}</span></div>
-            </Link>
-          ))}
-        </div>
+        {cat === "clothes" && (
+          <div className="flood__drift"><div className="flood__hero flood__layers" ref={hero}>
+            <Image className="flood__look" src="/media/looks/l2.webp" alt="" width={272} height={803} sizes="(max-width: 860px) 40vw, 260px" />
+            <Image className="flood__cut" src={meta.hero} alt="Long Trench in sand" width={493} height={911} sizes="(max-width: 860px) 60vw, 420px" />
+            <span className="flood__cap">The Long Trench, look 02</span>
+          </div></div>
+        )}
+        {cat === "shoes" && (
+          <div className="flood__drift"><div className="flood__hero flood__stage" ref={hero}>
+            {near ? <ShoeViewer compact /> : <div className="viewer viewer--compact viewer--loading" />}
+            <Link href="/product/studio-runner" className="flood__stagecta">Studio Runner in 3D <span aria-hidden="true">→</span></Link>
+          </div></div>
+        )}
+        {cat === "perfumes" && (
+          <div className="flood__drift"><div className="flood__hero" ref={hero}>
+            <Image src={meta.hero} alt="No. 02 Oud Dusk" width={403} height={683} sizes="(max-width: 860px) 70vw, 460px" />
+          </div></div>
+        )}
+        {cat === "perfumes" ? (
+          <ol className="flood__index">
+            {byCategory("perfumes").map((p, i) => (
+              <li key={p.slug} className="mini">
+                <Link href={`/product/${p.slug}`}>
+                  <span className="flood__no">{String(i + 1).padStart(2, "0")}</span>
+                  <span><b>{p.name.replace(/^No\. \d+ /, "")}</b><small>{p.notes?.heart}</small></span>
+                  <span className="price">{formatPKR(p.price)}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <div className="flood__mini">
+            {minis.map((p) => (
+              <Link href={`/product/${p.slug}`} className="mini" key={p.slug}>
+                <span className="mini__img"><Image src={p.images[0]} alt="" fill sizes="64px" /></span>
+                <div><b>{p.name}</b><span className="price">{formatPKR(p.price)}</span></div>
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
